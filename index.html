@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Curseur style 4 – Cross + pulsing ring</title>
+  <style>
+    :root {
+      --cross-size: 18px;
+      --ring-base: 60px;
+      --color-main: #f0f0f0;
+      --color-glow: rgba(240, 240, 240, 0.25);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      cursor: none !important;
+    }
+
+    body {
+      height: 100vh;
+      background: #0a0a0a;
+      overflow: hidden;
+      font-family: system-ui, sans-serif;
+    }
+
+    .cursor-container {
+      position: fixed;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      will-change: transform;
+    }
+
+    .cross {
+      width: var(--cross-size);
+      height: var(--cross-size);
+      position: relative;
+    }
+
+    .cross::before,
+    .cross::after {
+      content: '';
+      position: absolute;
+      background: var(--color-main);
+      box-shadow: 0 0 10px var(--color-main);
+      mix-blend-mode: difference;
+    }
+
+    .cross::before {
+      width: 100%;
+      height: 1px;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+    }
+
+    .cross::after {
+      width: 1px;
+      height: 100%;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+    }
+
+    .ring {
+      position: absolute;
+      inset: -50%;
+      border: 1.5px solid var(--color-main);
+      border-radius: 50%;
+      opacity: 0.4;
+      animation: pulse 3.2s infinite ease-in-out;
+      box-shadow: 0 0 25px var(--color-glow);
+      transition: all 0.55s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.35; }
+      50%      { transform: scale(1.12); opacity: 0.55; }
+    }
+
+    .ring.hover {
+      transform: scale(3.2) rotate(90deg);
+      opacity: 0.85;
+      border-color: #ffffff;
+      box-shadow: 0 0 60px rgba(255,255,255,0.45);
+      animation: none;
+    }
+
+    .content {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      text-align: center;
+    }
+
+    .link {
+      font-size: 6rem;
+      color: white;
+      text-decoration: none;
+      display: block;
+      margin: 2rem 0;
+      transition: color 0.4s;
+    }
+
+    .link:hover { color: #ccc; }
+
+    @media (hover: none) {
+      .cursor-container { display: none; }
+      * { cursor: default !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor-container">
+    <div class="cross"></div>
+    <div class="ring"></div>
+  </div>
+
+  <div class="content">
+    <a href="#" class="link">Survole-moi</a>
+    <p style="font-size: 1.4rem; opacity: 0.7;">(cross + anneau qui respire + explosion au hover)</p>
+  </div>
+
+  <script>
+    const container = document.querySelector('.cursor-container');
+    const ring = document.querySelector('.ring');
+
+    let mouse = { x: 0, y: 0 };
+    let smoothed = { x: 0, y: 0 };
+    const lerpFactor = 0.09; // délai doux
+
+    window.addEventListener('mousemove', e => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+
+    function raf() {
+      smoothed.x += (mouse.x - smoothed.x) * lerpFactor;
+      smoothed.y += (mouse.y - smoothed.y) * lerpFactor;
+
+      container.style.transform = `translate(${smoothed.x}px, ${smoothed.y}px)`;
+      requestAnimationFrame(raf);
+    }
+    raf();
+
+    // Hover interaction
+    document.querySelectorAll('a, button, .link, [data-cursor-hover]').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        ring.classList.add('hover');
+      });
+      el.addEventListener('mouseleave', () => {
+        ring.classList.remove('hover');
+      });
+    });
+  </script>
+</body>
+</html>
